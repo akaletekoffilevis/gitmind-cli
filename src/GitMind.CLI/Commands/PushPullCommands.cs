@@ -13,14 +13,19 @@ public static class PushCommand
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             var syncService = services.GetRequiredService<ISyncWorkflowService>();
-            AnsiConsole.MarkupLine("[blue]Pushing...[/]");
+            await AnsiConsole.Status()
+                .StartAsync("[blue]Pushing...[/]", async ctx =>
+                {
+                    ctx.Spinner(Spinner.Known.Dots);
+                });
             var result = await syncService.PushAsync(null, cancellationToken);
             if (!result.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{result.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{result.Error}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
-            AnsiConsole.MarkupLine("[green]Pushed successfully.[/]");
+            AnsiConsole.MarkupLine("[green]✓ Pushed successfully.[/]");
             return 0;
         });
         return command;
@@ -35,14 +40,19 @@ public static class PullCommand
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             var syncService = services.GetRequiredService<ISyncWorkflowService>();
-            AnsiConsole.MarkupLine("[blue]Pulling...[/]");
+            await AnsiConsole.Status()
+                .StartAsync("[blue]Pulling...[/]", async ctx =>
+                {
+                    ctx.Spinner(Spinner.Known.Dots);
+                });
             var result = await syncService.PullAsync(null, cancellationToken);
             if (!result.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{result.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{result.Error}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
-            AnsiConsole.MarkupLine("[green]Pulled successfully.[/]");
+            AnsiConsole.MarkupLine("[green]✓ Pulled successfully.[/]");
             return 0;
         });
         return command;

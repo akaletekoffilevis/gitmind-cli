@@ -25,26 +25,36 @@ public static class DiffCommand
 
             if (!result.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{result.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{result.Error}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
 
             var dto = result.Value;
             if (dto.Files.Count == 0)
             {
-                AnsiConsole.MarkupLine("[green]No changes.[/]");
+                AnsiConsole.MarkupLine("[green]✓ No changes.[/]");
                 return 0;
             }
 
-            var table = new Table();
-            table.AddColumn("File");
-            table.AddColumn("Change");
+            var table = new Table().Border(TableBorder.Rounded);
+            table.AddColumn("[blue]File[/]");
+            table.AddColumn("[blue]Change[/]");
             foreach (var f in dto.Files)
             {
-                table.AddRow(f.Path, f.ChangeType);
+                var color = f.ChangeType switch
+                {
+                    "Added" => "green",
+                    "Modified" => "yellow",
+                    "Deleted" => "red",
+                    "Renamed" => "cyan",
+                    "Untracked" => "grey",
+                    _ => "white"
+                };
+                table.AddRow($"[{color}]{f.Path}[/]", $"[{color}]{f.ChangeType}[/]");
             }
             AnsiConsole.Write(table);
-            AnsiConsole.MarkupLine($"[dim]+{dto.Insertions} -{dto.Deletions}[/]");
+            AnsiConsole.MarkupLine($"[dim]+{dto.Insertions} insertions, -{dto.Deletions} deletions[/]");
             return 0;
         });
 

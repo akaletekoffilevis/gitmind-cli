@@ -20,19 +20,17 @@ public static class HistoryCommand
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             var detector = services.GetRequiredService<IGitRepositoryDetector>();
-            var factory = services.GetRequiredService<IGitServiceFactory>();
-
             var info = await detector.DetectAsync(Directory.GetCurrentDirectory(), cancellationToken);
             if (info is null)
             {
-                AnsiConsole.MarkupLine("[red]Not a Git repository.[/]");
+                AnsiConsole.MarkupLine("[red]✗ Not a Git repository.[/]");
                 return 1;
             }
 
             var runner = new GitMind.Infrastructure.Git.GitProcessRunner();
             var limit = parseResult.GetValue(limitOption);
             var (exitCode, stdout, _) = await runner.RunAsync(
-                $"log --oneline -n {limit}", info.RootPath, cancellationToken);
+                $"log --oneline -n {limit} --decorate", info.RootPath, cancellationToken);
 
             if (exitCode != 0 || string.IsNullOrWhiteSpace(stdout))
             {
@@ -40,10 +38,17 @@ public static class HistoryCommand
                 return 0;
             }
 
+            var table = new Table().Border(TableBorder.Rounded);
+            table.AddColumn("[blue]Hash[/]");
+            table.AddColumn("[blue]Message[/]");
             foreach (var line in stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries))
             {
-                AnsiConsole.MarkupLine($"[yellow]{line}[/]");
+                var parts = line.Split(' ', 2);
+                var hash = parts.Length > 0 ? parts[0] : "";
+                var msg = parts.Length > 1 ? parts[1] : "";
+                table.AddRow($"[yellow]{hash}[/]", msg);
             }
+            AnsiConsole.Write(table);
             return 0;
         });
 

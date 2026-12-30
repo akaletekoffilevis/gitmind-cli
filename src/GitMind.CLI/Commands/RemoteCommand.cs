@@ -18,7 +18,7 @@ public static class RemoteCommand
             var detector = services.GetRequiredService<IGitRepositoryDetector>();
             var factory = services.GetRequiredService<IGitServiceFactory>();
             var info = await detector.DetectAsync(Directory.GetCurrentDirectory(), cancellationToken);
-            if (info is null) { AnsiConsole.MarkupLine("[red]Not a Git repository.[/]"); return 1; }
+            if (info is null) { AnsiConsole.MarkupLine("[red]✗ Not a Git repository.[/]"); return 1; }
 
             var remoteService = factory.CreateRemoteService(info.RootPath);
             var remotes = await remoteService.ListAsync(cancellationToken);
@@ -29,13 +29,13 @@ public static class RemoteCommand
                 return 0;
             }
 
-            var table = new Table();
-            table.AddColumn("Name");
-            table.AddColumn("Fetch URL");
-            table.AddColumn("Push URL");
+            var table = new Table().Border(TableBorder.Rounded);
+            table.AddColumn("[blue]Name[/]");
+            table.AddColumn("[blue]Fetch URL[/]");
+            table.AddColumn("[blue]Push URL[/]");
             foreach (var r in remotes)
             {
-                table.AddRow(r.Name, r.FetchUrl, r.PushUrl);
+                table.AddRow($"[green]{r.Name}[/]", r.FetchUrl, r.PushUrl);
             }
             AnsiConsole.Write(table);
             return 0;
@@ -55,17 +55,18 @@ public static class RemoteCommand
             var detector = services.GetRequiredService<IGitRepositoryDetector>();
             var factory = services.GetRequiredService<IGitServiceFactory>();
             var info = await detector.DetectAsync(Directory.GetCurrentDirectory(), cancellationToken);
-            if (info is null) { AnsiConsole.MarkupLine("[red]Not a Git repository.[/]"); return 1; }
+            if (info is null) { AnsiConsole.MarkupLine("[red]✗ Not a Git repository.[/]"); return 1; }
 
             var remoteService = factory.CreateRemoteService(info.RootPath);
             try
             {
                 await remoteService.AddAsync(name, url, cancellationToken);
-                AnsiConsole.MarkupLine($"[green]Remote '{name}' added.[/]");
+                AnsiConsole.MarkupLine($"[green]✓ Remote '{name}' added.[/]");
             }
             catch (Exception ex)
             {
-                AnsiConsole.MarkupLine($"[red]{ex.Message}[/]");
+                AnsiConsole.Write(new Panel($"[red]{ex.Message}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
             return 0;
@@ -82,14 +83,14 @@ public static class RemoteCommand
             var detector = services.GetRequiredService<IGitRepositoryDetector>();
             var factory = services.GetRequiredService<IGitServiceFactory>();
             var info = await detector.DetectAsync(Directory.GetCurrentDirectory(), cancellationToken);
-            if (info is null) { AnsiConsole.MarkupLine("[red]Not a Git repository.[/]"); return 1; }
+            if (info is null) { AnsiConsole.MarkupLine("[red]✗ Not a Git repository.[/]"); return 1; }
 
             var remoteService = factory.CreateRemoteService(info.RootPath);
             var connected = await remoteService.CheckConnectionAsync(name, cancellationToken);
             if (connected)
-                AnsiConsole.MarkupLine($"[green]Remote '{name}' is reachable.[/]");
+                AnsiConsole.MarkupLine($"[green]✓ Remote '{name}' is reachable.[/]");
             else
-                AnsiConsole.MarkupLine($"[red]Remote '{name}' is not reachable.[/]");
+                AnsiConsole.MarkupLine($"[red]✗ Remote '{name}' is not reachable.[/]");
             return connected ? 0 : 1;
         });
         command.Add(checkCmd);

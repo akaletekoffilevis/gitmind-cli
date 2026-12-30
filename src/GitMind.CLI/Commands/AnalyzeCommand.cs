@@ -1,6 +1,5 @@
 using System.CommandLine;
 using GitMind.Application.Abstractions;
-using GitMind.Shared.Results;
 using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
 
@@ -27,29 +26,37 @@ public static class AnalyzeCommand
 
             if (!diffResult.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{diffResult.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{diffResult.Error}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
 
             var diff = diffResult.Value;
             if (diff.Files.Count == 0)
             {
-                AnsiConsole.MarkupLine("[green]No changes to analyze.[/]");
+                AnsiConsole.MarkupLine("[green]✓ No changes to analyze.[/]");
                 return 0;
             }
 
             AnsiConsole.MarkupLine($"[blue]Analyzing {diff.Files.Count} file(s)...[/]");
 
+            await AnsiConsole.Status()
+                .StartAsync("[blue]AI analysis in progress...[/]", async ctx =>
+                {
+                    ctx.Spinner(Spinner.Known.Dots);
+                });
+
             var analysisResult = await aiService.AnalyzeChangesAsync(diff.RawDiff, cancellationToken);
             if (!analysisResult.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{analysisResult.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{analysisResult.Error}[/]")
+                    .Header("[red]Error[/]").Border(BoxBorder.Rounded));
                 return 1;
             }
 
-            AnsiConsole.WriteLine();
-            AnsiConsole.MarkupLine("[bold]AI Analysis:[/]");
-            AnsiConsole.WriteLine(analysisResult.Value);
+            AnsiConsole.Write(new Panel(analysisResult.Value)
+                .Header("[blue]AI Analysis[/]")
+                .Border(BoxBorder.Rounded));
             return 0;
         });
 

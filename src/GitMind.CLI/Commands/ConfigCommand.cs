@@ -1,8 +1,8 @@
 using System.CommandLine;
+using GitMind.Application.Abstractions;
+using GitMind.Domain.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console;
-using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace GitMind.CLI.Commands;
 
@@ -19,12 +19,14 @@ public static class ConfigCommand
             var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
             if (!File.Exists(configFile))
             {
-                AnsiConsole.MarkupLine("[yellow]No .gitmind config found. Run 'gitmind init' first.[/]");
+                AnsiConsole.MarkupLine("[yellow]⚠ No .gitmind config found. Run 'gitmind init' first.[/]");
                 return 1;
             }
 
             var json = await File.ReadAllTextAsync(configFile, cancellationToken);
-            AnsiConsole.WriteLine(json);
+            AnsiConsole.Write(new Panel(json)
+                .Header("[blue]Configuration[/]")
+                .Border(BoxBorder.Rounded));
             return 0;
         });
         command.Add(showCmd);
@@ -43,31 +45,30 @@ public static class ConfigCommand
             var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
             if (!File.Exists(configFile))
             {
-                AnsiConsole.MarkupLine("[yellow]No .gitmind config found. Run 'gitmind init' first.[/]");
+                AnsiConsole.MarkupLine("[yellow]⚠ No .gitmind config found. Run 'gitmind init' first.[/]");
                 return 1;
             }
 
             var json = await File.ReadAllTextAsync(configFile, cancellationToken);
-            var node = JsonNode.Parse(json)!;
+            var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
 
-            // Navigate to nested key (e.g., "ai.api_key")
             var parts = key.Split('.');
-            JsonNode? current = node;
+            System.Text.Json.Nodes.JsonNode? current = node;
             for (int i = 0; i < parts.Length - 1; i++)
             {
                 current = current![parts[i]];
                 if (current is null)
                 {
-                    AnsiConsole.MarkupLine($"[red]Key not found: {key}[/]");
+                    AnsiConsole.MarkupLine($"[red]✗ Key not found: {key}[/]");
                     return 1;
                 }
             }
 
             current![parts[^1]] = value;
-            var updated = node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            var updated = node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             await File.WriteAllTextAsync(configFile, updated, cancellationToken);
 
-            AnsiConsole.MarkupLine($"[green]Set {key} = {value}[/]");
+            AnsiConsole.MarkupLine($"[green]✓ Set {key} = {value}[/]");
             return 0;
         });
         command.Add(setCmd);

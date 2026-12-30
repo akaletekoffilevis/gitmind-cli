@@ -29,7 +29,7 @@ public static class StageCommand
             var info = await detector.DetectAsync(Directory.GetCurrentDirectory(), cancellationToken);
             if (info is null)
             {
-                AnsiConsole.MarkupLine("[red]Not a Git repository.[/]");
+                AnsiConsole.MarkupLine("[red]✗ Not a Git repository.[/]");
                 return 1;
             }
 
@@ -39,21 +39,19 @@ public static class StageCommand
 
             if (all)
             {
-                // Stage all: use git add -A via staging with "." 
                 await staging.StageFilesAsync(new[] { "." }, cancellationToken);
-                AnsiConsole.MarkupLine("[green]All changes staged.[/]");
+                AnsiConsole.MarkupLine("[green]✓ All changes staged.[/]");
             }
             else if (files.Length > 0)
             {
                 await staging.StageFilesAsync(files, cancellationToken);
-                AnsiConsole.MarkupLine($"[green]Staged {files.Length} file(s).[/]");
+                AnsiConsole.MarkupLine($"[green]✓ Staged {files.Length} file(s).[/]");
             }
             else
             {
-                AnsiConsole.MarkupLine("[yellow]Specify files or use --all.[/]");
+                AnsiConsole.MarkupLine("[yellow]⚠ Specify files or use --all.[/]");
                 return 1;
             }
-
             return 0;
         });
 
