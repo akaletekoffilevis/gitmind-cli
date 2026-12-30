@@ -19,7 +19,7 @@ public static class UpdateCommand
         command.SetAction(async (parseResult, cancellationToken) =>
         {
             var updateService = new UpdateService(new System.Net.Http.HttpClient());
-            var currentVersion = "1.0.0";
+            var currentVersion = "1.2.0";
             var result = await updateService.CheckForUpdatesAsync(currentVersion, cancellationToken);
 
             if (!result.IsSuccess)
