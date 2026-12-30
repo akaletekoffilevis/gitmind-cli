@@ -1,6 +1,6 @@
 # GitMind CLI
 
-AI-Powered Git Workflow Automation
+AI-Powered Git Workflow Automation 
 
 [![CI/CD](https://github.com/akaletekoffilevis/gitmind-cli/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/akaletekoffilevis/gitmind-cli/actions/workflows/ci-cd.yml)
 [![GitHub Pages](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://akaletekoffilevis.github.io/gitmind-cli/)
@@ -11,7 +11,7 @@ AI-Powered Git Workflow Automation
 
 GitMind CLI is an intelligent assistant for Git workflow automation. It combines Git operations with AI to generate professional commit messages, analyze changes, manage branches, and automate your entire Git workflow.
 
-## Installation
+##  Installation
 
 ### Via .NET Tool
 ```bash
