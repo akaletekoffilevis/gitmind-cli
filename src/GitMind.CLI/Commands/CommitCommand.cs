@@ -48,6 +48,14 @@ public static class CommitCommand
                     return 1;
                 }
 
+                AnsiConsole.MarkupLine("[blue]Generating commit message with AI...[/]");
+                var genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "", cancellationToken);
+                if (!genResult.IsSuccess)
+                {
+                    AnsiConsole.MarkupLine($"[red]{genResult.Error}[/]");
+                    return 1;
+                }
+
                 // Stage all changes
                 var detector = services.GetRequiredService<IGitRepositoryDetector>();
                 var factory = services.GetRequiredService<IGitServiceFactory>();
@@ -58,16 +66,11 @@ public static class CommitCommand
                     await staging.StageFilesAsync(diffResult.Value.Files.Select(f => f.Path), cancellationToken);
                 }
 
-                AnsiConsole.MarkupLine("[blue]Generating commit message with AI...[/]");
-                var genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "", cancellationToken);
-                if (!genResult.IsSuccess)
-                {
-                    AnsiConsole.MarkupLine($"[red]{genResult.Error}[/]");
-                    return 1;
-                }
-
                 message = genResult.Value;
-                AnsiConsole.MarkupLine($"[dim]Suggested: {message}[/]");
+                AnsiConsole.Write(new Panel($"[bold]{message}[/]")
+                    .Header("[blue]Suggested Commit[/]")
+                    .Border(BoxBorder.Rounded));
+                AnsiConsole.WriteLine();
 
                 if (!yes)
                 {
@@ -85,7 +88,7 @@ public static class CommitCommand
                                 break;
                             case "Regenerate":
                                 AnsiConsole.MarkupLine("[blue]Regenerating...[/]");
-                                genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "fr", cancellationToken);
+                                genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "", cancellationToken);
                                 if (genResult.IsSuccess) message = genResult.Value;
                                 break;
                             case "Cancel":
@@ -104,14 +107,18 @@ public static class CommitCommand
 
             if (!result.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{result.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{result.Error}[/]")
+                    .Header("[red]Error[/]")
+                    .Border(BoxBorder.Rounded));
                 return 1;
             }
 
             var dto = result.Value;
             var hash = dto.Hash.Length >= 7 ? dto.Hash[..7] : dto.Hash;
-            AnsiConsole.MarkupLine($"[green]Commit created: {hash}[/]");
-            AnsiConsole.MarkupLine($"[dim]{dto.Message}[/]");
+            AnsiConsole.Write(new Panel(
+                $"[green]Hash:[/] {hash}\n[dim]{dto.Message}[/]\n[dim]{dto.FilesChanged} file(s) changed[/]")
+                .Header("[green]Commit Created[/]")
+                .Border(BoxBorder.Rounded));
             return 0;
         });
 

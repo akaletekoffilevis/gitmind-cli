@@ -35,7 +35,9 @@ public static class InitCommand
             var json = JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
             await File.WriteAllTextAsync(configFile, json, cancellationToken);
 
-            AnsiConsole.MarkupLine("[green]GitMind initialized. Config written to .gitmind[/]");
+            AnsiConsole.Write(new Panel("[green]GitMind initialized successfully![/]\n[dim]Config written to .gitmind[/]")
+                .Header("[blue]Init[/]")
+                .Border(BoxBorder.Rounded));
             return 0;
         });
 

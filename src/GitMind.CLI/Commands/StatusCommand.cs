@@ -19,21 +19,47 @@ public static class StatusCommand
 
             if (!result.IsSuccess)
             {
-                AnsiConsole.MarkupLine($"[red]{result.Error}[/]");
+                AnsiConsole.Write(new Panel($"[red]{result.Error}[/]")
+                    .Header("[red]Error[/]")
+                    .Border(BoxBorder.Rounded));
                 return 1;
             }
 
             var dto = result.Value;
-            var table = new Table();
-            table.AddColumn("Property");
-            table.AddColumn("Value");
-            table.AddRow("Branch", dto.Branch);
-            table.AddRow("State", dto.State.ToString());
-            table.AddRow("Staged", dto.StagedCount.ToString());
-            table.AddRow("Modified", dto.ModifiedCount.ToString());
-            table.AddRow("Untracked", dto.UntrackedCount.ToString());
 
-            AnsiConsole.Write(table);
+            // Status indicator
+            var stateColor = dto.State.ToString() switch
+            {
+                "Clean" => "green",
+                "Dirty" => "yellow",
+                "NoCommits" => "grey",
+                "DetachedHead" => "red",
+                _ => "white"
+            };
+
+            var stateIcon = dto.State.ToString() switch
+            {
+                "Clean" => "✓",
+                "Dirty" => "●",
+                "NoCommits" => "○",
+                "DetachedHead" => "⚠",
+                _ => "?"
+            };
+
+            var panel = new Panel(
+                new Rows(
+                    new Markup($"[bold]Branch:[/] [{stateColor}]{dto.Branch}[/]"),
+                    new Markup($"[bold]State:[/] [{stateColor}]{stateIcon} {dto.State}[/]"),
+                    new Markup($"[bold]Staged:[/] {dto.StagedCount}"),
+                    new Markup($"[bold]Modified:[/] {dto.ModifiedCount}"),
+                    new Markup($"[bold]Untracked:[/] {dto.UntrackedCount}")
+                )
+            )
+            .Header("[blue]Repository Status[/]")
+            .Border(BoxBorder.Rounded)
+            .BorderStyle(new Style(Color.Blue));
+
+            AnsiConsole.Write(panel);
             return 0;
         });
 
