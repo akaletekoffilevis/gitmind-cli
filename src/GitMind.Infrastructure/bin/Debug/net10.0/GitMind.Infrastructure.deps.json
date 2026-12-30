@@ -1,0 +1,70 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "GitMind.Infrastructure/1.0.0": {
+        "dependencies": {
+          "GitMind.Application": "1.0.0",
+          "GitMind.Domain": "1.0.0"
+        },
+        "runtime": {
+          "GitMind.Infrastructure.dll": {}
+        }
+      },
+      "GitMind.Application/1.0.0": {
+        "dependencies": {
+          "GitMind.Domain": "1.0.0",
+          "GitMind.Shared": "1.0.0"
+        },
+        "runtime": {
+          "GitMind.Application.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GitMind.Domain/1.0.0": {
+        "runtime": {
+          "GitMind.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GitMind.Shared/1.0.0": {
+        "runtime": {
+          "GitMind.Shared.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GitMind.Infrastructure/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GitMind.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GitMind.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GitMind.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "gitmind-cli",
+  "version": "1.0.0",
+  "description": "AI-Powered Git Workflow Automation CLI",
+  "bin": {
+    "gitmind": "bin/gitmind.js"
+  },
+  "scripts": {
+    "postinstall": "node scripts/postinstall.js"
+  },
+  "keywords": ["git", "cli", "ai", "commit", "workflow"],
+  "author": "GitMind",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gitmind/gitmind-cli"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

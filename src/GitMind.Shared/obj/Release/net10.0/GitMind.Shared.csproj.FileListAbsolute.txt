@@ -1,0 +1,12 @@
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\bin\Release\net10.0\GitMind.Shared.deps.json
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\bin\Release\net10.0\GitMind.Shared.dll
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\bin\Release\net10.0\GitMind.Shared.pdb
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.AssemblyInfoInputs.cache
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.AssemblyInfo.cs
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.csproj.CoreCompileInputs.cache
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.dll
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\refint\GitMind.Shared.dll
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind.Shared.pdb
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\ref\GitMind.Shared.dll
+C:\Users\hp\Desktop\gitmind\src\GitMind.Shared\obj\Release\net10.0\GitMind..E41132F2.Up2Date

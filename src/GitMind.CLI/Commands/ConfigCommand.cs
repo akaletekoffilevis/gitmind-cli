@@ -1,0 +1,77 @@
+using System.CommandLine;
+using Microsoft.Extensions.DependencyInjection;
+using Spectre.Console;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace GitMind.CLI.Commands;
+
+public static class ConfigCommand
+{
+    public static Command Create(IServiceProvider services)
+    {
+        var command = new Command("config", "Manage configuration");
+
+        // config show
+        var showCmd = new Command("show", "Show current configuration");
+        showCmd.SetAction(async (parseResult, cancellationToken) =>
+        {
+            var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
+            if (!File.Exists(configFile))
+            {
+                AnsiConsole.MarkupLine("[yellow]No .gitmind config found. Run 'gitmind init' first.[/]");
+                return 1;
+            }
+
+            var json = await File.ReadAllTextAsync(configFile, cancellationToken);
+            AnsiConsole.WriteLine(json);
+            return 0;
+        });
+        command.Add(showCmd);
+
+        // config set
+        var setCmd = new Command("set", "Set a configuration value");
+        var keyArg = new Argument<string>("key") { Description = "Config key (e.g., ai.api_key)" };
+        var valueArg = new Argument<string>("value") { Description = "Config value" };
+        setCmd.Add(keyArg);
+        setCmd.Add(valueArg);
+        setCmd.SetAction(async (parseResult, cancellationToken) =>
+        {
+            var key = parseResult.GetValue(keyArg)!;
+            var value = parseResult.GetValue(valueArg)!;
+
+            var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
+            if (!File.Exists(configFile))
+            {
+                AnsiConsole.MarkupLine("[yellow]No .gitmind config found. Run 'gitmind init' first.[/]");
+                return 1;
+            }
+
+            var json = await File.ReadAllTextAsync(configFile, cancellationToken);
+            var node = JsonNode.Parse(json)!;
+
+            // Navigate to nested key (e.g., "ai.api_key")
+            var parts = key.Split('.');
+            JsonNode? current = node;
+            for (int i = 0; i < parts.Length - 1; i++)
+            {
+                current = current![parts[i]];
+                if (current is null)
+                {
+                    AnsiConsole.MarkupLine($"[red]Key not found: {key}[/]");
+                    return 1;
+                }
+            }
+
+            current![parts[^1]] = value;
+            var updated = node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            await File.WriteAllTextAsync(configFile, updated, cancellationToken);
+
+            AnsiConsole.MarkupLine($"[green]Set {key} = {value}[/]");
+            return 0;
+        });
+        command.Add(setCmd);
+
+        return command;
+    }
+}
