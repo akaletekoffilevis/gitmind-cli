@@ -20,6 +20,8 @@ public static class RootCommandFactory
         rootCommand.Add(PullCommand.Create(services));
         rootCommand.Add(UndoCommand.Create(services));
         rootCommand.Add(HistoryCommand.Create(services));
+        rootCommand.Add(ChangelogCommand.Create(services));
+        rootCommand.Add(CompletionCommand.Create(services));
         rootCommand.Add(PrCommand.Create(services));
         rootCommand.Add(UpdateCommand.Create(services));
         rootCommand.Add(DiffCommand.Create(services));
