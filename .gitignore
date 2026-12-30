@@ -1,0 +1,41 @@
+# Build results
+bin/
+obj/
+*.dll
+*.pdb
+*.exe
+*.deps.json
+*.runtimeconfig.json
+*.runtimeconfig.dev.json
+
+# NuGet
+*.nupkg
+*.snupkg
+nupkg/
+
+# Test results
+TestResults/
+*.trx
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets
+.gitmind
+.env
+
+# Node
+node_modules/
+npm-package/*.tgz
+
+# Superpowers (internal)
+docs/superpowers/
+docs/specs/
