@@ -35,18 +35,36 @@ public static class ConfigCommand
         var setCmd = new Command("set", "Set a configuration value");
         var keyArg = new Argument<string>("key") { Description = "Config key (e.g., ai.api_key)" };
         var valueArg = new Argument<string>("value") { Description = "Config value" };
+        var globalOption = new Option<bool>("--global")
+        {
+            Description = "Set in global config (~/.gitmind/global.json)"
+        };
         setCmd.Add(keyArg);
         setCmd.Add(valueArg);
+        setCmd.Add(globalOption);
         setCmd.SetAction(async (parseResult, cancellationToken) =>
         {
             var key = parseResult.GetValue(keyArg)!;
             var value = parseResult.GetValue(valueArg)!;
+            var isGlobal = parseResult.GetValue(globalOption);
 
-            var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
-            if (!File.Exists(configFile))
+            string configFile;
+            if (isGlobal)
             {
-                AnsiConsole.MarkupLine("[yellow]⚠ No .gitmind config found. Run 'gitmind init' first.[/]");
-                return 1;
+                var globalDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gitmind");
+                Directory.CreateDirectory(globalDir);
+                configFile = Path.Combine(globalDir, "global.json");
+                if (!File.Exists(configFile))
+                    File.WriteAllText(configFile, "{ \"ai\": { \"provider\": \"gemini\", \"language\": \"fr\", \"api_key\": \"\", \"model\": \"gemini-3-flash-preview\" } }");
+            }
+            else
+            {
+                configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
+                if (!File.Exists(configFile))
+                {
+                    AnsiConsole.MarkupLine("[yellow]⚠ No .gitmind config found. Run 'gitmind init' first.[/]");
+                    return 1;
+                }
             }
 
             var json = await File.ReadAllTextAsync(configFile, cancellationToken);
@@ -68,7 +86,7 @@ public static class ConfigCommand
             var updated = node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             await File.WriteAllTextAsync(configFile, updated, cancellationToken);
 
-            AnsiConsole.MarkupLine($"[green]✓ Set {key} = {value}[/]");
+            AnsiConsole.MarkupLine($"[green]✓ Set {key} = {value} {(isGlobal ? "(global)" : "(project)")}[/]");
             return 0;
         });
         command.Add(setCmd);

@@ -17,36 +17,66 @@ public class AIAnalysisService : IAIAnalysisService
         _httpClient = httpClient;
     }
 
+    private string GlobalConfigPath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gitmind", "global.json");
+
     private (string Provider, string ApiKey, string Model, string Language) ReadConfig()
     {
-        var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
-        if (!File.Exists(configFile))
-            return ("gemini", "", "gemini-2.0-flash", "fr");
+        string provider = "gemini", apiKey = "", model = "gemini-3-flash-preview", language = "fr";
 
-        try
+        // 1. Read global config (API key, provider, model, language)
+        if (File.Exists(GlobalConfigPath))
         {
-            var json = File.ReadAllText(configFile);
-            var node = JsonNode.Parse(json);
-            var provider = node?["ai"]?["provider"]?.GetValue<string>() ?? "gemini";
-            var apiKey = node?["ai"]?["api_key"]?.GetValue<string>() ?? "";
-            // Also check env var
-            if (string.IsNullOrEmpty(apiKey))
-                apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? "";
-            var model = node?["ai"]?["model"]?.GetValue<string>() ?? "gemini-3-flash-preview";
-            var language = node?["ai"]?["language"]?.GetValue<string>() ?? "fr";
-            return (provider, apiKey, model, language);
+            try
+            {
+                var json = File.ReadAllText(GlobalConfigPath);
+                var node = JsonNode.Parse(json);
+                provider = node?["ai"]?["provider"]?.GetValue<string>() ?? provider;
+                var globalKey = node?["ai"]?["api_key"]?.GetValue<string>() ?? "";
+                if (!string.IsNullOrEmpty(globalKey)) apiKey = globalKey;
+                model = node?["ai"]?["model"]?.GetValue<string>() ?? model;
+                language = node?["ai"]?["language"]?.GetValue<string>() ?? language;
+            }
+            catch { }
         }
-        catch
+
+        // 2. Read project config (overrides non-secret settings)
+        var projectConfig = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
+        if (File.Exists(projectConfig))
         {
-            return ("gemini", "", "gemini-2.0-flash", "fr");
+            try
+            {
+                var json = File.ReadAllText(projectConfig);
+                var node = JsonNode.Parse(json);
+                var projProvider = node?["ai"]?["provider"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(projProvider)) provider = projProvider;
+                // Only use project API key if global is empty
+                if (string.IsNullOrEmpty(apiKey))
+                    apiKey = node?["ai"]?["api_key"]?.GetValue<string>() ?? "";
+                var projModel = node?["ai"]?["model"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(projModel)) model = projModel;
+                var projLang = node?["ai"]?["language"]?.GetValue<string>();
+                if (!string.IsNullOrEmpty(projLang)) language = projLang;
+            }
+            catch { }
         }
+
+        // 3. Check env vars as fallback
+        if (string.IsNullOrEmpty(apiKey))
+            apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? "";
+        if (string.IsNullOrEmpty(apiKey))
+            apiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? "";
+        if (string.IsNullOrEmpty(apiKey))
+            apiKey = Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY") ?? "";
+
+        return (provider, apiKey, model, language);
     }
 
     public async Task<Result<string>> GenerateCommitMessageAsync(string diff, string language, CancellationToken cancellationToken = default)
     {
         var (provider, apiKey, model, configLanguage) = ReadConfig();
         if (string.IsNullOrEmpty(apiKey))
-            return Result<string>.Failure("API key not configured. Run 'gitmind config set ai.api_key <key>' or set GEMINI_API_KEY env var.");
+            return Result<string>.Failure("API key not configured. Run 'gitmind config set ai.api_key <key> --global' or set GEMINI_API_KEY env var.");
 
         // Use config language if not explicitly provided
         if (string.IsNullOrEmpty(language))

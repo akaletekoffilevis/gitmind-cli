@@ -50,20 +50,38 @@ public static class DoctorCommand
             // Check .gitmind config
             AnsiConsole.Markup("[blue]Config: [/]");
             var configFile = Path.Combine(Directory.GetCurrentDirectory(), ".gitmind");
+            var globalConfigFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".gitmind", "global.json");
+
+            string? configPath = null;
             if (File.Exists(configFile))
             {
+                // Check if project config has API key
                 try
                 {
                     var json = File.ReadAllText(configFile);
                     var node = System.Text.Json.Nodes.JsonNode.Parse(json);
+                    var hasKey = !string.IsNullOrEmpty(node?["ai"]?["api_key"]?.GetValue<string>());
+                    if (hasKey) configPath = configFile;
+                }
+                catch { }
+            }
+            if (configPath is null && File.Exists(globalConfigFile)) configPath = globalConfigFile;
+
+            if (configPath is not null)
+            {
+                try
+                {
+                    var json = File.ReadAllText(configPath);
+                    var node = System.Text.Json.Nodes.JsonNode.Parse(json);
                     var provider = node?["ai"]?["provider"]?.GetValue<string>() ?? "unknown";
                     var hasKey = !string.IsNullOrEmpty(node?["ai"]?["api_key"]?.GetValue<string>());
-                    AnsiConsole.MarkupLine($"[green]✓ .gitmind found (provider: {provider}, API key: {(hasKey ? "set" : "NOT SET")})[/]");
+                    var location = configPath == globalConfigFile ? "global" : "project";
+                    AnsiConsole.MarkupLine($"[green]✓ .gitmind found ({location}) (provider: {provider}, API key: {(hasKey ? "set" : "NOT SET")})[/]");
                     if (!hasKey) issues++;
                 }
                 catch
                 {
-                    AnsiConsole.MarkupLine("[red]✗ .gitmind is invalid JSON[/]");
+                    AnsiConsole.MarkupLine("[red]✗ Config is invalid JSON[/]");
                     issues++;
                 }
             }
@@ -74,11 +92,11 @@ public static class DoctorCommand
 
             // Check AI connection
             AnsiConsole.Markup("[blue]AI: [/]");
-            if (File.Exists(configFile))
+            if (configPath is not null)
             {
                 try
                 {
-                    var json = File.ReadAllText(configFile);
+                    var json = File.ReadAllText(configPath);
                     var node = System.Text.Json.Nodes.JsonNode.Parse(json);
                     var apiKey = node?["ai"]?["api_key"]?.GetValue<string>() ?? "";
                     var provider = node?["ai"]?["provider"]?.GetValue<string>() ?? "gemini";
