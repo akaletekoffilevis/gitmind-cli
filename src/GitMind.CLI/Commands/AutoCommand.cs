@@ -97,7 +97,7 @@ public static class AutoCommand
 
             // Step 4: Generate commit message with AI
             AnsiConsole.MarkupLine("[blue][[4/6]] Generating commit message with AI...[/]");
-            var genResult = await aiService.GenerateCommitMessageAsync(diff.RawDiff, "fr", cancellationToken);
+            var genResult = await aiService.GenerateCommitMessageAsync(diff.RawDiff, "", cancellationToken);
             if (!genResult.IsSuccess)
             {
                 AnsiConsole.MarkupLine($"[red]{genResult.Error}[/]");

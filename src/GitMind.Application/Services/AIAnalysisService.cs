@@ -44,9 +44,13 @@ public class AIAnalysisService : IAIAnalysisService
 
     public async Task<Result<string>> GenerateCommitMessageAsync(string diff, string language, CancellationToken cancellationToken = default)
     {
-        var (provider, apiKey, model, _) = ReadConfig();
+        var (provider, apiKey, model, configLanguage) = ReadConfig();
         if (string.IsNullOrEmpty(apiKey))
             return Result<string>.Failure("API key not configured. Run 'gitmind config set ai.api_key <key>' or set GEMINI_API_KEY env var.");
+
+        // Use config language if not explicitly provided
+        if (string.IsNullOrEmpty(language))
+            language = configLanguage;
 
         var aiProvider = _factory.Create(provider, apiKey, model);
 

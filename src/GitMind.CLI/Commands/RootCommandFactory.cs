@@ -12,6 +12,7 @@ public static class RootCommandFactory
         rootCommand.Add(StatusCommand.Create(services));
         rootCommand.Add(InitCommand.Create(services));
         rootCommand.Add(ConfigCommand.Create(services));
+        rootCommand.Add(DoctorCommand.Create(services));
         rootCommand.Add(AnalyzeCommand.Create(services));
         rootCommand.Add(AutoCommand.Create(services));
         rootCommand.Add(SyncCommand.Create(services));

@@ -59,7 +59,7 @@ public static class CommitCommand
                 }
 
                 AnsiConsole.MarkupLine("[blue]Generating commit message with AI...[/]");
-                var genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "fr", cancellationToken);
+                var genResult = await aiService.GenerateCommitMessageAsync(diffResult.Value.RawDiff, "", cancellationToken);
                 if (!genResult.IsSuccess)
                 {
                     AnsiConsole.MarkupLine($"[red]{genResult.Error}[/]");
